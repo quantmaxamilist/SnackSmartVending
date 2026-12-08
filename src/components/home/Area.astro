@@ -1,0 +1,29 @@
+---
+// Their bio: "Area we cover is from London - Northampton." The mark's line, drawn between the two places.
+import { business } from '../../data/site';
+---
+<section class="area section" aria-labelledby="area-h">
+  <div class="container grid">
+    <div class="txt reveal">
+      <p class="eyebrow">Area</p>
+      <h2 id="area-h">London – Northampton</h2>
+      <p class="lede">{business.area}</p>
+    </div>
+    <svg class="route reveal" viewBox="0 -30 600 450" fill="none" aria-hidden="true">
+      <path class="ln" d="M120 360 C 150 300, 110 250, 170 205 S 300 170, 330 130 S 420 80, 470 62" stroke="currentColor" stroke-width="7" stroke-linecap="round" pathLength="1" />
+      <g class="pin" transform="translate(120 360)"><circle r="16" fill="var(--paper)" stroke="currentColor" stroke-width="7" /><text x="30" y="8">London</text></g>
+      <g class="pin" transform="translate(470 62)"><circle r="16" fill="var(--paper)" stroke="currentColor" stroke-width="7" /><text x="-30" y="-14" text-anchor="end">Northampton</text></g>
+    </svg>
+  </div>
+</section>
+<style>
+  .area { background: var(--paper); padding-top: 0; }
+  .grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(32px, 5vw, 80px); align-items: center; border-top: 2px solid rgba(49,35,174,.14); padding-top: var(--section); }
+  h2 { font-size: var(--fs-display-2); margin: 14px 0 16px; }
+  .route { width: 100%; max-width: 620px; color: var(--violet); overflow: visible; }
+  .route text { font-family: var(--f-display); font-weight: 700; font-size: 30px; fill: var(--ink); stroke: none; }
+  .ln { stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.6s var(--ease) .2s; }
+  .route.in .ln, :global(html:not(.js)) .ln { stroke-dashoffset: 0; }
+  @media (prefers-reduced-motion: reduce) { .ln { stroke-dashoffset: 0; transition: none; } }
+  @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+</style>

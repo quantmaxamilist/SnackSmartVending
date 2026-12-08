@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/home/Hero.astro';
+import Supply from '../components/home/Supply.astro';
+import ServicesMachine from '../components/home/ServicesMachine.astro';
+import OurMachine from '../components/home/OurMachine.astro';
+import Healthy from '../components/home/Healthy.astro';
+import Area from '../components/home/Area.astro';
+import Flap from '../components/site/Flap.astro';
+import { titles } from '../data/site';
+---
+<Base title={titles.home} description="Snack Smart Vending supply snack and drink vending machines to businesses from London to Northampton: installation, stocking, maintenance and repairs. Call 07743 766429." onWrap>
+  <Hero />
+  <Supply />
+  <ServicesMachine />
+  <OurMachine />
+  <Healthy />
+  <Area />
+  <Flap />
+</Base>

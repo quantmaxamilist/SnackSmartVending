@@ -1,0 +1,50 @@
+---
+import Stage from '../site/Stage.astro';
+import Drops from '../site/Drops.astro';
+import Crimp from '../site/Crimp.astro';
+import { business, instagram } from '../../data/site';
+---
+<section class="hero wrap on-wrap" aria-labelledby="h1">
+  <Drops n={230} seed={5} />
+  <div class="in">
+    <div class="copy">
+      <p class="eyebrow">Snack Smart Vending</p>
+      <h1 id="h1">Snack and drink vending machines, London to Northampton</h1>
+      <p class="lede">Our team takes care of all aspects of vending machine management, including installation, stocking, and maintenance.</p>
+      <div class="ctas">
+        <a class="btn" href={business.phoneHref}>Call {business.phone}</a>
+        <a class="btn ghost" href="/enquiries/">Send an enquiry</a>
+      </div>
+    </div>
+    <div class="pic">
+      <Stage video="/media/stock/v5758028.mp4" poster="/media/stock/v5758028.jpg" tone="white" eager />
+      <figure class="print">
+        <img src="/media/own/machine-bellway-canteen-640.webp" width="640" height="800" alt="A Snack Smart Vending machine with a violet wrap in a site canteen" />
+        <figcaption>{instagram.photo.text}</figcaption>
+      </figure>
+    </div>
+  </div>
+  <Crimp color="var(--paper)" />
+</section>
+
+<style>
+  .hero { min-height: min(100svh, 980px); padding: 120px 0 clamp(56px, 7vw, 96px); display: flex; align-items: center; overflow: hidden; }
+  .in { width: min(100% - 2 * var(--gutter), 1320px); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(32px, 5vw, 90px); align-items: center; }
+  h1 { font-size: var(--fs-hero); margin: 16px 0 22px; max-width: 13em; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 32px; }
+  .pic { position: relative; max-width: 640px; justify-self: end; width: 100%; }
+  .print { position: absolute; left: -12%; bottom: -4%; width: 34%; background: #fff; padding: 2.2% 2.2% 9%; transform: rotate(-5deg); box-shadow: 0 24px 50px rgba(20,8,60,.45); z-index: 2; }
+  .print img { width: 100%; height: auto; }
+  .print figcaption { position: absolute; left: 7%; bottom: 2.6%; font-family: var(--f-display); font-weight: 700; font-size: clamp(.7rem, .55rem + .35vw, .95rem); color: var(--ink); }
+  @media (max-width: 900px) {
+    .hero { padding-top: 96px; min-height: auto; }
+    .in { grid-template-columns: minmax(0, 1fr); }
+    .pic { justify-self: center; max-width: 520px; margin-top: 8px; }
+    .print { left: auto; right: -2%; bottom: -6%; width: 30%; transform: rotate(5deg); }
+  }
+  @media (max-width: 520px) {
+    .ctas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .ctas .btn { padding: 0 12px; font-size: .95rem; }
+    .pic { width: 94%; }
+  }
+</style>

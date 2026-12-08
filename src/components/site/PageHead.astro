@@ -1,0 +1,29 @@
+---
+import Glass from './Glass.astro';
+import { business } from '../../data/site';
+interface Props { eyebrow: string; title: string; lede?: string; video?: string; poster?: string; image?: string; alt?: string; object?: 'packet' | 'bottle' | 'coil'; ratio?: string }
+const { eyebrow, title, lede, video, poster, image, alt, object = 'packet', ratio = '4 / 3' } = Astro.props;
+---
+<section class="ph">
+  <div class="container grid">
+    <div class="txt">
+      <p class="eyebrow">{eyebrow}</p>
+      <h1>{title}</h1>
+      {lede && <p class="lede">{lede}</p>}
+      <div class="ctas">
+        <a class="btn" href={business.phoneHref}>Call {business.phone}</a>
+        <a class="btn ghost" href="/enquiries/">Send an enquiry</a>
+      </div>
+    </div>
+    <Glass class="pic" video={video} poster={poster} image={image} alt={alt} object={object} ratio={ratio} eager />
+  </div>
+</section>
+<style>
+  .ph { padding: clamp(110px, 12vw, 160px) 0 clamp(56px, 7vw, 100px); background: var(--paper); }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 90px); align-items: center; }
+  h1 { font-size: var(--fs-hero); margin: 16px 0 22px; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
+  .ph :global(.pic) { --gl-line: 6px; width: 100%; max-width: 600px; justify-self: end; }
+  @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } .ph :global(.pic) { justify-self: start; } }
+  @media (max-width: 520px) { .ctas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .ctas .btn { padding: 0 10px; font-size: .95rem; } }
+</style>

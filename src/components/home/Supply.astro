@@ -1,0 +1,35 @@
+---
+import Glass from '../site/Glass.astro';
+import { home, venues } from '../../data/site';
+---
+<section class="supply section" aria-labelledby="supply-h">
+  <div class="container grid">
+    <div class="txt reveal">
+      <p class="eyebrow">Who we supply</p>
+      <h2 id="supply-h">{home.intro.heading}</h2>
+      <p class="body">{home.intro.body}</p>
+      <ul class="venues" aria-label="Places named in our copy">
+        {venues.map((v) => <li>{v}</li>)}
+      </ul>
+      <a class="more" href="/services/">{home.intro.link}<span aria-hidden="true">→</span></a>
+    </div>
+    <div class="pics">
+      <Glass class="g1 reveal" video="/media/stock/v3201745.mp4" poster="/media/stock/v3201745.jpg" object="bottle" ratio="4 / 3" />
+      <Glass class="g2 reveal" video="/media/stock/v39080245.mp4" poster="/media/stock/v39080245.jpg" object="none" ratio="4 / 3" />
+    </div>
+  </div>
+</section>
+<style>
+  .supply { background: var(--paper); }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 110px); align-items: center; }
+  h2 { font-size: var(--fs-display-2); margin: 14px 0 22px; }
+  .body { color: var(--ink-2); max-width: 36em; }
+  .venues { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 30px; }
+  .venues li { font-size: .9rem; font-weight: 600; color: var(--violet); padding: 8px 15px; border-radius: 99px; box-shadow: inset 0 0 0 2px currentColor; }
+  .more { font-weight: 700; color: var(--violet); display: inline-flex; gap: 10px; border-bottom: 2.5px solid currentColor; padding-bottom: 3px; }
+  .more span { transition: transform .3s var(--ease); } .more:hover span { transform: translateX(4px); }
+  .pics { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
+  .pics :global(.g1) { grid-column: 1 / span 2; width: 78%; --gl-line: 5px; }
+  .pics :global(.g2) { grid-column: 1 / span 2; width: 62%; justify-self: end; margin-top: -6%; --gl-line: 5px; --gl-head: 0; position: relative; z-index: 1; }
+  @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+</style>

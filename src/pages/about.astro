@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/site/PageHead.astro';
+import OurMachine from '../components/home/OurMachine.astro';
+import Area from '../components/home/Area.astro';
+import Flap from '../components/site/Flap.astro';
+import { titles, about } from '../data/site';
+---
+<Base title={titles.about} description="Snack Smart Vending is a provider of vending machines in the UK, for businesses, schools, hospitals, and other public spaces.">
+  <PageHead eyebrow="About" title={about.heading} lede={about.body[0]} video="/media/stock/v5758029.mp4" poster="/media/stock/v5758029.jpg" object="bottle" ratio="4 / 3" />
+  <section class="body section">
+    <div class="container cols">
+      {about.body.slice(1).map((p) => <p class="reveal">{p}</p>)}
+    </div>
+  </section>
+  <OurMachine />
+  <Area />
+  <Flap />
+</Base>
+<style>
+  .body { background: var(--paper); padding-top: 0; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 4vw, 70px); }
+  .cols p { font-size: var(--fs-lede); color: var(--ink-2); border-top: 6px solid var(--violet); padding-top: 22px; }
+  .cols p:nth-child(2) { border-color: var(--orchid); }
+  @media (max-width: 800px) { .cols { grid-template-columns: 1fr; } }
+</style>

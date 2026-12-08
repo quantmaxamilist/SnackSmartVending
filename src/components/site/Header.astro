@@ -1,0 +1,75 @@
+---
+import Mark from './Mark.astro';
+import { business } from '../../data/site';
+interface Props { onWrap?: boolean }
+const { onWrap = false } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const nav = [['Services', '/services/'], ['About', '/about/'], ['Enquiries', '/enquiries/']];
+---
+<header class="hd" class:list={[{ 'on-wrap-top': onWrap }]} data-header>
+  <div class="bar">
+    <a class="brand" href="/" aria-label="Snack Smart Vending, home">
+      <Mark class="bm" stroke={15} />
+      <span class="wm">SNACK SMART VENDING</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      {nav.map(([t, h]) => <a href={h} aria-current={path === h.replace(/\/$/, '') ? 'page' : undefined}>{t}</a>)}
+    </nav>
+    <a class="tel" href={business.phoneHref}>{business.phone}</a>
+    <a class="btn sm cta" href="/enquiries/">Send an enquiry</a>
+    <a class="btn sm call" href={business.phoneHref} aria-label={`Call ${business.phone}`}>Call</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu" data-menu-btn><span class="visually-hidden">Menu</span><i></i><i></i></button>
+  </div>
+  <div class="menu wrap" id="menu" hidden data-menu>
+    <nav aria-label="Mobile">
+      <a href="/">Home</a>
+      {nav.map(([t, h]) => <a href={h}>{t}</a>)}
+    </nav>
+    <div class="mc">
+      <a href={business.phoneHref} class="big">{business.phone}</a>
+      <a href={`mailto:${business.email}`}>{business.email}</a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .hd { position: fixed; inset: 0 0 auto; z-index: var(--z-header); color: var(--ink); transition: background-color .3s, color .3s, box-shadow .3s, transform .35s var(--ease); }
+  .hd .bar { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 34px); height: 78px; padding-inline: var(--gutter); }
+  .hd.scrolled, .hd:not(.on-wrap-top) { background: rgba(245,243,250,.96); box-shadow: 0 1px 0 rgba(23,18,61,.08); }
+  .hd.on-wrap-top:not(.scrolled) { color: #fff; background: transparent; box-shadow: none; }
+  .hd.hide { transform: translateY(-100%); }
+  .brand { display: flex; align-items: center; gap: 14px; margin-right: auto; }
+  .brand :global(.bm) { width: 62px; color: var(--violet); transition: color .3s; }
+  .hd.on-wrap-top:not(.scrolled) .brand :global(.bm) { color: #fff; }
+  .wm { font-family: var(--f-display); font-weight: 700; font-size: 13.5px; letter-spacing: .16em; }
+  .nav { display: flex; gap: 28px; font-weight: 500; }
+  .nav a { position: relative; padding: 6px 0; }
+  .nav a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2.5px; border-radius: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .3s var(--ease); }
+  .nav a:hover::after, .nav a[aria-current='page']::after { transform: scaleX(1); }
+  .tel { font-weight: 700; }
+  .btn.sm { min-height: 42px; padding: 0 18px; font-size: .9rem; }
+  .hd.on-wrap-top:not(.scrolled) .btn.sm { background: #fff; color: var(--violet); }
+  .call, .burger { display: none; }
+  .burger { width: 44px; height: 44px; border: 0; background: none; color: inherit; place-content: center; gap: 6px; cursor: pointer; }
+  .burger i { display: block; width: 22px; height: 2.5px; border-radius: 2px; background: currentColor; transition: transform .3s var(--ease); }
+  .burger[aria-expanded='true'] i:first-of-type { transform: translateY(4.25px) rotate(45deg); }
+  .burger[aria-expanded='true'] i:last-of-type { transform: translateY(-4.25px) rotate(-45deg); }
+  .menu { position: fixed; inset: 0; z-index: -1; padding: 110px var(--gutter) 40px; display: flex; flex-direction: column; justify-content: space-between; overflow: auto; }
+  .menu[hidden] { display: none; }
+  .menu nav { display: grid; gap: 6px; }
+  .menu nav a { font-family: var(--f-display); font-weight: 700; font-size: 2.4rem; line-height: 1.2; }
+  .mc { display: grid; gap: 8px; font-weight: 600; }
+  .mc .big { font-family: var(--f-display); font-size: 1.8rem; }
+  :global(body.menu-open) .hd { color: #fff; background: transparent; box-shadow: none; }
+  :global(body.menu-open) .hd .brand :global(.bm) { color: #fff; }
+  :global(body.menu-open) { overflow: hidden; }
+  @media (max-width: 1080px) { .wm { display: none; } }
+  @media (max-width: 860px) {
+    .hd .bar { height: 64px; gap: 10px; }
+    .brand :global(.bm) { width: 56px; }
+    .nav, .tel, .cta { display: none; }
+    .call { display: inline-flex; }
+    .burger { display: grid; }
+    :global(body.menu-open) .call { background: #fff; color: var(--violet); }
+  }
+</style>

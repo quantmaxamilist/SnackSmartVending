@@ -1,0 +1,11 @@
+---
+// The crisp packet's crimped seal (the zigzag top of the packet in their logo), used as a section edge.
+interface Props { color?: string; flip?: boolean; class?: string }
+const { color = 'var(--paper)', flip = false, class: cls = '' } = Astro.props;
+const teeth = Array.from({ length: 80 }, (_, i) => `L${i * 24 + 12} 0 L${i * 24 + 24} 16`).join(' ');
+---
+<svg class:list={['crimp', cls, { flip }]} viewBox="0 0 1920 16" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d={`M0 16 ${teeth} L1920 16 Z`} fill={color} /></svg>
+<style>
+  .crimp { position: absolute; left: 0; width: 100%; height: 16px; bottom: -1px; z-index: 2; }
+  .crimp.flip { bottom: auto; top: -1px; transform: scaleY(-1); }
+</style>

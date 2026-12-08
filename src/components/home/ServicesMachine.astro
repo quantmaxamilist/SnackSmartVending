@@ -1,0 +1,126 @@
+---
+// Their five service headings as the five shelves of a machine; each gets a selection code.
+// Choosing one lights the shelf and shows its first sentence on the display.
+import Mark from '../site/Mark.astro';
+import Drops from '../site/Drops.astro';
+import { services, business } from '../../data/site';
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+const first = (s: string) => s.split(/(?<=\.)\s/)[0];
+const items = services.items.map((s) => ({ ...s, line: first(s.body) }));
+---
+<section class="svc section" aria-labelledby="svc-h">
+  <div class="container grid">
+    <div class="intro reveal">
+      {compact ? (
+        <>
+          <p class="eyebrow">Services</p>
+          <h2 id="svc-h">Choose a service</h2>
+          <p class="hint">Pick a shelf, or key in its code. OK takes you to it below.</p>
+        </>
+      ) : (
+        <>
+          <p class="eyebrow">Services</p>
+          <h2 id="svc-h">{services.heading}</h2>
+          <p class="lede">We offer flexible options to suit your requirements, whether you need a single machine or a complete vending system.</p>
+          <p class="hint">Pick a shelf, or key in its code.</p>
+        </>
+      )}
+    </div>
+    <div class="mach reveal" data-machine>
+      <div class="side wrap"><Drops w={96} h={830} n={46} seed={9} scale={0.7} /><Mark class="sm" stroke={18} /></div>
+      <div class="glass" role="list">
+        {items.map((s, i) => (
+          <div class="shelf" role="listitem">
+            <button type="button" class:list={['pick', { on: i === 0 }]} aria-pressed={i === 0 ? 'true' : 'false'} data-code={s.code} data-line={s.line} data-head={s.heading} data-slug={s.slug}>
+              <svg class="coils" viewBox="0 0 150 60" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">{[0,1,2,3,4,5,6].map((k) => <ellipse cx={12 + k * 21} cy="30" rx="10" ry="26" />)}</svg>
+              <span class="nm">{s.heading}</span>
+              <span class="code">{s.code}</span>
+            </button>
+          </div>
+        ))}
+      </div>
+      <div class="panel">
+        <div class="lcd" aria-live="polite" data-lcd>
+          <span class="c">{items[0].code}</span>
+          <span class="h">{items[0].heading}</span>
+          <span class="l">{items[0].line}</span>
+        </div>
+        <div class="keys" aria-label="Selection keys">
+          {items.map((s, i) => <button type="button" class:list={['key', { on: i === 0 }]} data-key={s.code}>{s.code}</button>)}
+          <a class="key ok" href={`/services/#${items[0].slug}`} data-ok>OK</a>
+        </div>
+        <a class="readmore" href={`/services/#${items[0].slug}`} data-ok>More on this service <span aria-hidden="true">→</span></a>
+        <a class="btn call" href={business.phoneHref}>Call {business.phone}</a>
+      </div>
+      <a class="flap" href="/enquiries/"><span>PUSH</span> Send an enquiry</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .svc { background: var(--paper); }
+  .grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+  h2 { font-size: var(--fs-display-2); margin: 14px 0 20px; }
+  .hint { margin-top: 26px; font-weight: 600; color: var(--mid); }
+  .mach { display: grid; grid-template-columns: 84px minmax(0, 1fr) 210px; grid-template-rows: auto 78px; border-radius: 24px 24px 6px 6px; overflow: hidden; background: var(--machine); box-shadow: 0 40px 80px rgba(20,8,60,.25); }
+  .side { grid-row: 1 / span 2; position: relative; display: grid; place-items: center; }
+  .side :global(.sm) { width: 66px; color: #fff; }
+  .glass { margin: 20px 0 0 16px; background: linear-gradient(180deg, #1c1830, #120f1d); border-radius: 10px; display: grid; padding: 4px 14px; position: relative; overflow: hidden; }
+  .glass::after { content: ''; position: absolute; inset: 0; background: linear-gradient(112deg, rgba(255,255,255,.08) 0 18%, transparent 18% 30%, rgba(255,255,255,.04) 30% 34%, transparent 34%); pointer-events: none; }
+  .shelf { border-bottom: 5px solid var(--shelf); }
+  .pick { width: 100%; display: flex; align-items: center; gap: 18px; padding: 16px 6px 14px; background: none; border: 0; color: #fff; text-align: left; cursor: pointer; border-radius: 8px 8px 0 0; transition: background .3s; position: relative; }
+  .pick .coils { width: 120px; flex: none; color: #b9b2df; transition: color .3s, transform .6s var(--ease); }
+  .pick .nm { font-family: var(--f-display); font-weight: 700; font-size: clamp(1rem, .8rem + .6vw, 1.3rem); line-height: 1.18; padding-right: 48px; }
+  .pick .code { position: absolute; right: 6px; bottom: 10px; }
+  .pick:hover { background: rgba(199,109,215,.12); }
+  .pick.on { background: linear-gradient(90deg, rgba(199,109,215,.38), rgba(199,109,215,.06)); }
+  .pick.on .coils { color: #fff; transform: translateX(6px); }
+  .panel { grid-row: 1 / span 2; grid-column: 3; padding: 20px 16px; display: flex; flex-direction: column; gap: 14px; border-left: 2px solid #26232f; }
+  .lcd { background: var(--lcd); color: var(--lcd-text); font-family: var(--f-lcd); font-size: .95rem; line-height: 1.35; padding: 12px; border-radius: 5px; box-shadow: inset 0 0 14px rgba(0,0,0,.5); min-height: 230px; display: grid; align-content: start; gap: 8px; }
+  .lcd .c { font-size: 1.4rem; }
+  .lcd .h { text-transform: uppercase; }
+  .lcd .l { opacity: .85; font-size: .85rem; }
+  .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .key { display: grid; place-items: center; height: 38px; background: #2a2733; color: #e6e3f5; border: 0; border-radius: 5px; font-family: var(--f-lcd); font-size: .95rem; cursor: pointer; transition: background .2s; }
+  .key:hover { background: #3a3647; }
+  .key.on { background: var(--orchid); color: #fff; }
+  .key.ok { background: #e6e3f5; color: var(--machine); }
+  .readmore { color: #fff; font-weight: 700; font-size: .9rem; border-bottom: 2px solid rgba(255,255,255,.4); align-self: start; padding-bottom: 2px; }
+  .readmore:hover { border-color: #fff; }
+  .call { margin-top: auto; background: #fff; color: var(--violet); min-height: 46px; font-size: .9rem; padding: 0 12px; white-space: normal; text-align: center; }
+  .call:hover { background: #fff; }
+  .flap { grid-column: 2; margin: 14px 0 0 16px; background: var(--machine-2); border-radius: 10px 10px 0 0; display: flex; align-items: center; justify-content: center; gap: 16px; color: #fff; font-weight: 700; transition: background .3s; }
+  .flap span { letter-spacing: .4em; color: rgba(255,255,255,.5); font-size: .85rem; }
+  .flap:hover { background: #2b2639; }
+  @media (max-width: 1100px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 720px) {
+    .mach { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; border-radius: 18px; }
+    .side, .keys { display: none; }
+    .lcd { min-height: 0; }
+    .glass { margin: 12px 12px 0; padding: 4px 8px; }
+    .pick { gap: 12px; padding: 14px 4px 12px; }
+    .pick .coils { width: 64px; }
+    .panel { grid-row: auto; grid-column: 1; border: 0; padding: 12px; }
+    .flap { grid-column: 1; margin: 0 12px; min-height: 64px; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-machine]').forEach((m) => {
+    const picks = [...m.querySelectorAll<HTMLButtonElement>('.pick')];
+    const keys = [...m.querySelectorAll<HTMLButtonElement>('[data-key]')];
+    const lcd = m.querySelector<HTMLElement>('[data-lcd]')!;
+    const oks = [...m.querySelectorAll<HTMLAnchorElement>('[data-ok]')];
+    const select = (code: string) => {
+      const p = picks.find((b) => b.dataset.code === code); if (!p) return;
+      picks.forEach((b) => { const on = b === p; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+      keys.forEach((k) => k.classList.toggle('on', k.dataset.key === code));
+      lcd.innerHTML = '';
+      [['c', p.dataset.code], ['h', p.dataset.head], ['l', p.dataset.line]].forEach(([c, t]) => { const s = document.createElement('span'); s.className = c!; s.textContent = t!; lcd.append(s); });
+      oks.forEach((o) => (o.href = `/services/#${p.dataset.slug}`));
+    };
+    picks.forEach((b) => b.addEventListener('click', () => select(b.dataset.code!)));
+    keys.forEach((k) => k.addEventListener('click', () => select(k.dataset.key!)));
+  });
+</script>

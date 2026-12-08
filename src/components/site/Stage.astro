@@ -1,0 +1,106 @@
+---
+// The signature: their one-line mark standing on the glass of a vending machine that plays footage.
+// The glass's top edge is the mark's floor line (y = 480 in the mark's own coordinates).
+// On first view the line draws itself, the big coil turns once and a packet drops onto the glass.
+import { MARK_BODY_D, MARK_COIL_D, MARK_STROKE, COIL_CENTRE } from '../../lib/mark';
+interface Props { video: string; poster: string; tone?: 'white' | 'violet'; class?: string; label?: string; eager?: boolean }
+const { video, poster, tone = 'white', class: cls = '', label = '', eager = false } = Astro.props;
+const zz = Array.from({ length: 7 }, (_, i) => `L${i * 10 + 5} 7 L${i * 10 + 10} 0`).join(' ');
+const packet = `M0 105 L0 0 ${zz} L70 105`;
+---
+<div class={`stage ${tone} ${cls}`} data-stage>
+  <div class="glass">
+    <video src={video} poster={poster} muted loop playsinline preload={eager ? 'auto' : 'none'} data-autoplay aria-hidden="true"></video>
+  </div>
+  <svg class="lines" viewBox="190 -30 970 1050" fill="none" stroke="currentColor" stroke-width={MARK_STROKE * 1.35} stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect class="frame" x="200" y="480" width="950" height="530" rx="40" pathLength="1" />
+    <path class="body" d={MARK_BODY_D} pathLength="1" />
+    <g class="coil" transform={`rotate(0 ${COIL_CENTRE.x} ${COIL_CENTRE.y})`}><path d={MARK_COIL_D} pathLength="1" /></g>
+    <g class="pk" transform="translate(1062 375)"><path d={packet} /></g>
+  </svg>
+  {label && <p class="visually-hidden">{label}</p>}
+  <button class="replay" type="button" data-replay aria-label="Replay the drawing">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7" /><path d="M4 4v4.5h4.5" /></svg>Replay
+  </button>
+</div>
+
+<style>
+  .stage { position: relative; aspect-ratio: 970 / 1050; width: 100%; }
+  .stage.white { color: #fff; }
+  .stage.violet { color: var(--violet); }
+  .glass { position: absolute; left: 1.031%; width: 97.938%; top: 48.571%; height: 50.476%; border-radius: 4.21% / 7.55%; overflow: hidden; background: #0f0b24; }
+  .glass video { width: 100%; height: 100%; object-fit: cover; }
+  .glass::after { content: ''; position: absolute; inset: 0; background: linear-gradient(112deg, rgba(255,255,255,.12) 0 16%, transparent 16% 27%, rgba(255,255,255,.05) 27% 31%, transparent 31%); pointer-events: none; }
+  .lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .pk { color: var(--orchid); }
+  .stage.white .pk { color: #fff; }
+  .replay { position: absolute; right: 2%; bottom: -46px; display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; color: inherit; opacity: .75; font-size: .875rem; font-weight: 600; cursor: pointer; padding: 6px 4px; }
+  .replay svg { width: 16px; height: 16px; }
+  .replay:hover { opacity: 1; }
+  :global(.js) .stage[data-ready='0'] .replay { visibility: hidden; }
+</style>
+
+<script>
+  const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+  const easeIO = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const clamp = (v: number) => Math.max(0, Math.min(1, v));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('[data-stage]').forEach((stage) => {
+    const body = stage.querySelector<SVGPathElement>('.body')!;
+    const coilG = stage.querySelector<SVGGElement>('.coil')!;
+    const coil = coilG.querySelector<SVGPathElement>('path')!;
+    const frame = stage.querySelector<SVGRectElement>('.frame')!;
+    const pk = stage.querySelector<SVGGElement>('.pk')!;
+    const glass = stage.querySelector<HTMLElement>('.glass')!;
+    const CX = 803, CY = 326, PX = 1062, PY = 375;
+    let raf = 0, t0 = 0, done = false;
+
+    const set = (t: number) => {
+      // 0–1.25 s body, 1.15–1.75 s coil, 0–0.9 s frame, 1.75–2.45 s coil turn, 2.05–2.85 s packet
+      const b = ease(clamp(t / 1.25)), c = ease(clamp((t - 1.15) / 0.6)), f = ease(clamp(t / 0.9));
+      body.style.strokeDasharray = '1 1'; body.style.strokeDashoffset = String(1 - b);
+      coil.style.strokeDasharray = '1 1'; coil.style.strokeDashoffset = String(1 - c);
+      frame.style.strokeDasharray = '1 1'; frame.style.strokeDashoffset = String(1 - f);
+      glass.style.opacity = String(0.25 + 0.75 * ease(clamp((t - 0.3) / 0.8)));
+      const r = easeIO(clamp((t - 1.75) / 0.7)) * 360;
+      coilG.setAttribute('transform', `rotate(${r.toFixed(2)} ${CX} ${CY})`);
+      const p = clamp((t - 2.05) / 0.8);
+      if (p <= 0) { pk.style.opacity = '0'; return; }
+      pk.style.opacity = '1';
+      // out of the coil's eye, over the coil's edge, then down onto the glass
+      const q = ease(p);
+      const x = CX + (PX + 35 - CX) * q - 35;
+      const arc = Math.sin(Math.min(1, p * 1.25) * Math.PI) * 120;
+      const y = CY - 52 + (PY - CY + 52) * (p * p) - arc * (1 - p);
+      const s = 0.35 + 0.65 * ease(clamp(p * 1.6));
+      const rot = (1 - q) * 28;
+      pk.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)} 35 52) scale(${s.toFixed(3)})`);
+    };
+    const end = () => {
+      cancelAnimationFrame(raf); done = true;
+      body.style.strokeDashoffset = '0'; coil.style.strokeDashoffset = '0'; frame.style.strokeDashoffset = '0';
+      glass.style.opacity = '1'; coilG.setAttribute('transform', `rotate(0 ${CX} ${CY})`);
+      pk.style.opacity = '1'; pk.setAttribute('transform', `translate(${PX} ${PY})`);
+      stage.dataset.ready = '1';
+      removeSkip();
+    };
+    const tick = (now: number) => {
+      const t = (now - t0) / 1000;
+      if (t >= 2.9) return end();
+      set(t); raf = requestAnimationFrame(tick);
+    };
+    const skip = () => { if (!done) end(); };
+    const addSkip = () => { ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((e) => addEventListener(e, skip, { passive: true, once: true })); };
+    const removeSkip = () => { ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((e) => removeEventListener(e, skip)); };
+    const play = () => { done = false; stage.dataset.ready = '0'; set(0); t0 = performance.now(); raf = requestAnimationFrame(tick); setTimeout(addSkip, 120); };
+
+    stage.querySelector('[data-replay]')?.addEventListener('click', (e) => { e.stopPropagation(); removeSkip(); play(); });
+    if (reduce) { end(); return; }
+    set(0); stage.dataset.ready = '0';
+    const io = new IntersectionObserver((es) => {
+      es.forEach((en) => { if (en.isIntersecting && en.intersectionRatio >= 0.5) { io.disconnect(); play(); } });
+    }, { threshold: [0, 0.5] });
+    io.observe(stage);
+  });
+</script>

@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/site/PageHead.astro';
+import ServicesMachine from '../components/home/ServicesMachine.astro';
+import Glass from '../components/site/Glass.astro';
+import Flap from '../components/site/Flap.astro';
+import { titles, services } from '../data/site';
+const pics: Record<string, { video?: string; image?: string; alt?: string; object: 'packet' | 'bottle' | 'coil'; ratio: string; fit?: string }> = {
+  products: { video: 'v28671127', object: 'packet', ratio: '16 / 10' },
+  service: { video: 'v5758029', object: 'bottle', ratio: '16 / 10' },
+  customisable: { image: '/media/own/machine-bellway-canteen-957.webp', alt: 'A Snack Smart Vending machine wrapped in violet with the Snack Smart Vending logo', object: 'coil', ratio: '4 / 5' },
+  repair: { video: 'v29731533', object: 'coil', ratio: '16 / 10' },
+  installation: { video: 'v8103018', object: 'packet', ratio: '16 / 10' },
+};
+---
+<Base title={titles.services} description="Vending machine solutions for your business from Snack Smart Vending: products, stocking and maintenance, customisable vending, repairs, and installation and setup.">
+  <PageHead eyebrow="Services" title={services.heading} lede={services.intro[0]} video="/media/stock/v11643256.mp4" poster="/media/stock/v11643256.jpg" object="packet" ratio="4 / 5" />
+  <section class="more">
+    <div class="container"><p class="lede reveal">{services.intro[1]}</p></div>
+  </section>
+  <ServicesMachine compact />
+  <div class="list">
+    {services.items.map((s, i) => {
+      const p = pics[s.slug];
+      return (
+        <section class:list={['item', { alt: i % 2 }]} id={s.slug} aria-labelledby={`${s.slug}-h`}>
+          <div class="container grid">
+            <div class="txt reveal">
+              <span class="code">{s.code}</span>
+              <h2 id={`${s.slug}-h`}>{s.heading}</h2>
+              <p>{s.body}</p>
+              <a class="lnk" href={`/enquiries/`}>Send an enquiry <span aria-hidden="true">→</span></a>
+            </div>
+            <Glass class="pic reveal" video={p.video ? `/media/stock/${p.video}.mp4` : undefined} poster={p.video ? `/media/stock/${p.video}.jpg` : undefined} image={p.image} alt={p.alt} object={p.object} ratio={p.ratio} />
+          </div>
+        </section>
+      );
+    })}
+  </div>
+  <Flap />
+</Base>
+<style>
+  .more { background: var(--paper); padding-bottom: 0; }
+  .more .lede { max-width: 46em; font-size: var(--fs-lede); border-left: 6px solid var(--orchid); padding-left: 22px; }
+  .item { padding-block: clamp(56px, 7vw, 110px); background: var(--paper); scroll-margin-top: 80px; }
+  .item.alt { background: #fff; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 90px); align-items: center; }
+  .item.alt .txt { order: 2; }
+  h2 { font-size: var(--fs-display-2); margin: 16px 0 18px; }
+  .txt p { color: var(--ink-2); max-width: 36em; }
+  .lnk { display: inline-flex; gap: 10px; margin-top: 24px; font-weight: 700; color: var(--violet); border-bottom: 2.5px solid currentColor; padding-bottom: 3px; }
+  .grid :global(.pic) { --gl-line: 5px; width: 100%; max-width: 560px; justify-self: center; }
+  #customisable .grid :global(.pic) { max-width: 420px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } .item.alt .txt { order: 0; } }
+</style>

@@ -1,0 +1,8 @@
+---
+import Base from '../layouts/Base.astro';
+import Flap from '../components/site/Flap.astro';
+import { titles, enquiries } from '../data/site';
+---
+<Base title={titles.enquiries} description="Send Snack Smart Vending an enquiry, call 07743 766429 or email info@snacksmartvending.co.uk.">
+  <Flap level="h1" heading="Enquiries" body={enquiries.body} id="form" video="/media/stock/v3201745.mp4" />
+</Base>

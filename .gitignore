@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+.vercel/
+.DS_Store
+*.log
+.env*
+# design lab, source material and notes stay local
+design/
+DIRECTION.md

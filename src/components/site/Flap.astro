@@ -1,0 +1,79 @@
+---
+// Their machine's delivery flap carries the logo; the enquiry block is the flap.
+// No form backend yet: submitting opens the visitor's email app addressed to them, with the fields filled.
+import Mark from './Mark.astro';
+import Drops from './Drops.astro';
+import Glass from './Glass.astro';
+import { business, enquiries, home } from '../../data/site';
+interface Props { heading?: string; body?: string; level?: 'h1' | 'h2'; id?: string; video?: string }
+const { heading = home.contact.heading, body = home.contact.body, level = 'h2', id = 'enquire', video } = Astro.props;
+const H = level;
+---
+<section class:list={['fl section', { first: level === 'h1' }]} id={id} aria-labelledby={`${id}-h`}>
+  <div class="box wrap on-wrap">
+    <Drops w={1280} h={820} n={150} seed={11} />
+    <div class="push" aria-hidden="true">PUSH</div>
+    <div class="in">
+      <div class="left">
+        <H id={`${id}-h`} class="hh">{heading}</H>
+        <p class="lede">{body}</p>
+        <a class="big" href={business.phoneHref}>{business.phone}</a>
+        <a class="mail" href={`mailto:${business.email}`}>{business.email}</a>
+        {video ? <Glass class="fglass" tone="white" video={video} poster={video.replace('.mp4', '.jpg')} object="bottle" ratio="16 / 10" eager /> : <Mark class="fmark" stroke={10} />}
+      </div>
+      <form class="form" action={`mailto:${business.email}`} method="post" enctype="text/plain" data-enquiry>
+        <label><span>{enquiries.fields[0]} <b aria-hidden="true">*</b></span><input name="Name" required autocomplete="name" /></label>
+        <label><span>{enquiries.fields[1]} <b aria-hidden="true">*</b></span><input name="Email" type="email" required autocomplete="email" /></label>
+        <label class="full"><span>{enquiries.fields[2]} <b aria-hidden="true">*</b></span><input name="Phone" type="tel" required autocomplete="tel" /></label>
+        <label class="full"><span>{enquiries.fields[3]}</span><textarea name="Enquiry" rows="5"></textarea></label>
+        <fieldset class="full consent">
+          <legend>{enquiries.consentLabel} <b aria-hidden="true">*</b></legend>
+          <label class="chk"><input type="checkbox" required name="Consent" value="yes" /><span>{enquiries.consent}</span></label>
+        </fieldset>
+        <button class="btn full" type="submit">{enquiries.submit}</button>
+        <p class="full note" data-note hidden>Your email app should open with your enquiry ready to send. If it doesn’t, email <a href={`mailto:${business.email}`}>{business.email}</a> or call <a href={business.phoneHref}>{business.phone}</a>.</p>
+      </form>
+    </div>
+  </div>
+</section>
+<style>
+  .fl { background: var(--paper); padding-block: clamp(40px, 6vw, 90px); }
+  .fl.first { padding-top: clamp(84px, 9vw, 120px); }
+  .left :global(.fglass) { --gl-line: 5px; --gl-head: 14%; margin-top: clamp(28px, 4vw, 48px); max-width: 520px; }
+  .box { width: min(100% - 2 * var(--gutter), 1320px); margin-inline: auto; border-radius: clamp(22px, 3vw, 36px); overflow: hidden; }
+  .push { height: clamp(52px, 6vw, 80px); background: rgba(15,11,36,.32); display: flex; align-items: center; justify-content: center; font-weight: 700; letter-spacing: .55em; font-size: clamp(.95rem, .8rem + .6vw, 1.5rem); color: rgba(255,255,255,.55); }
+  .in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); padding: clamp(28px, 5vw, 70px); }
+  .hh { font-size: var(--fs-display-2); margin-bottom: 18px; }
+  .big { display: block; font-family: var(--f-display); font-weight: 700; font-size: clamp(1.8rem, 1.2rem + 2vw, 2.8rem); margin-top: 28px; }
+  .mail { display: inline-block; font-weight: 700; font-size: clamp(1rem, .9rem + .4vw, 1.25rem); margin-top: 6px; border-bottom: 2px solid rgba(255,255,255,.5); overflow-wrap: anywhere; }
+  .left :global(.fmark) { width: min(260px, 60%); color: rgba(255,255,255,.5); margin-top: clamp(32px, 5vw, 70px); }
+  .form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-content: start; }
+  .form label { display: grid; gap: 6px; font-size: .9rem; font-weight: 600; }
+  .form b { color: #ffd2f5; }
+  .form input:not([type='checkbox']), .form textarea { width: 100%; min-height: 52px; border-radius: 12px; border: 2px solid transparent; background: #fff; color: var(--ink); padding: 12px 14px; font-size: 1rem; }
+  .form textarea { resize: vertical; min-height: 140px; }
+  .form input:focus, .form textarea:focus { outline: none; border-color: var(--orchid); box-shadow: 0 0 0 4px rgba(255,255,255,.35); }
+  .full { grid-column: 1 / -1; }
+  .consent { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; font-size: .85rem; }
+  .consent legend { font-weight: 600; margin-bottom: 8px; }
+  .chk { display: flex !important; gap: 10px; align-items: flex-start; grid-template-columns: none; font-weight: 500 !important; }
+  .chk input { width: 20px; height: 20px; margin-top: 1px; accent-color: var(--violet); flex: none; }
+  .form .btn { min-height: 56px; font-size: 1.05rem; }
+  .note { font-size: .9rem; background: rgba(15,11,36,.28); padding: 12px 14px; border-radius: 12px; }
+  .note a { text-decoration: underline; }
+  @media (max-width: 900px) { .in { grid-template-columns: minmax(0, 1fr); } .left :global(.fmark) { display: none; } }
+  @media (max-width: 520px) { .form { grid-template-columns: minmax(0, 1fr); } .box { width: calc(100% - 24px); } }
+</style>
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-enquiry]').forEach((f) => {
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!f.reportValidity()) return;
+      const d = new FormData(f);
+      const lines = ['Name', 'Email', 'Phone', 'Enquiry'].map((k) => `${k}: ${d.get(k) || ''}`);
+      const to = f.action.replace(/^mailto:/, '');
+      location.href = `mailto:${to}?subject=${encodeURIComponent('Website enquiry')}&body=${encodeURIComponent(lines.join('\n'))}`;
+      const n = f.querySelector<HTMLElement>('[data-note]'); if (n) n.hidden = false;
+    });
+  });
+</script>

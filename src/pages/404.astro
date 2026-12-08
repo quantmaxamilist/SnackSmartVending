@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import LineObject from '../components/site/LineObject.astro';
+---
+<Base title="Page not found - Snack smart vending" description="This page could not be found.">
+  <section class="nf">
+    <div class="container">
+      <LineObject kind="coil" class="c" />
+      <h1>Page not found</h1>
+      <p class="lede">This page isn’t on the website. Try one of these:</p>
+      <p class="links"><a class="btn" href="/">Home</a><a class="btn ghost" href="/services/">Services</a><a class="btn ghost" href="/enquiries/">Enquiries</a></p>
+    </div>
+  </section>
+</Base>
+<style>
+  .nf { padding: 160px 0 120px; background: var(--paper); }
+  .nf :global(.c) { width: 120px; color: var(--violet); --lo-w: 6px; margin-bottom: 30px; }
+  h1 { font-size: var(--fs-hero); margin-bottom: 16px; }
+  .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+</style>

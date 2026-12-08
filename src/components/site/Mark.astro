@@ -1,0 +1,7 @@
+---
+import { MARK_D, MARK_VIEWBOX, MARK_STROKE } from '../../lib/mark';
+interface Props { class?: string; stroke?: number; label?: string }
+const { class: cls = '', stroke = MARK_STROKE, label } = Astro.props;
+---
+<svg class={`mark ${cls}`} viewBox={MARK_VIEWBOX} fill="none" stroke="currentColor" stroke-width={stroke} stroke-linecap="round" stroke-linejoin="round" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}><path d={MARK_D} /></svg>
+<style>.mark { display: block; overflow: visible; }</style>

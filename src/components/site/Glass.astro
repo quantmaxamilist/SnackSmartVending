@@ -1,0 +1,29 @@
+---
+// Inner-page header picture: a glass window framed by the mark's line, playing footage, with one object
+// from the mark standing on its top edge. Never the whole logo again (no repeated watermarks).
+import LineObject from './LineObject.astro';
+interface Props { video?: string; poster?: string; image?: string; alt?: string; object?: 'packet' | 'bottle' | 'coil' | 'none'; tone?: 'violet' | 'white'; class?: string; ratio?: string; eager?: boolean; fit?: string }
+const pw = undefined;
+const { video, poster, image, alt = '', object = 'packet', tone = 'violet', class: cls = '', ratio = '4 / 3', eager = false, fit = 'cover' } = Astro.props;
+---
+<figure class={`gl ${tone} ${cls}`} style={`--ratio:${ratio};--fit:${fit}`}>
+  <div class="ww">
+    {object !== 'none' && <LineObject kind={object} class={`obj ${object}`} width={pw} />}
+    <div class="win">
+      {video && <video src={video} poster={poster} muted loop playsinline preload={eager ? 'auto' : 'none'} data-autoplay aria-hidden="true"></video>}
+      {image && <img src={image} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />}
+    </div>
+  </div>
+</figure>
+<style>
+  .gl { --line: var(--gl-line, 6px); --lo-w: var(--line); color: var(--violet); padding-top: var(--gl-head, 18%); }
+  .gl.white { color: #fff; }
+  .ww { position: relative; }
+  .win { position: relative; aspect-ratio: var(--ratio); border: var(--line) solid currentColor; border-radius: clamp(18px, 3vw, 34px); overflow: hidden; background: #0f0b24; }
+  .win::after { content: ''; position: absolute; inset: 0; background: linear-gradient(112deg, rgba(255,255,255,.12) 0 16%, transparent 16% 27%, rgba(255,255,255,.05) 27% 31%, transparent 31%); pointer-events: none; }
+  .win video, .win img { width: 100%; height: 100%; object-fit: var(--fit); }
+  .obj { position: absolute; bottom: calc(100% - var(--line) / 2); z-index: 1; }
+  .obj.packet { width: 13%; left: 10%; }
+  .obj.bottle { width: 9%; left: 12%; }
+  .obj.coil { width: 17%; right: 9%; bottom: calc(100% - var(--line) * 2); }
+</style>

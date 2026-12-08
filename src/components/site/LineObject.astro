@@ -1,0 +1,15 @@
+---
+// Single objects from their mark, drawn in the same line: the crisp packet, the bottle, a coil.
+interface Props { kind: 'packet' | 'bottle' | 'coil'; class?: string; label?: string; width?: number }
+const { kind, class: cls = '', label, width = 70 } = Astro.props;
+const teeth = Math.max(4, Math.round(width / 10));
+const tw = width / teeth;
+const zz = Array.from({ length: teeth }, (_, i) => `L${(i * tw + tw / 2).toFixed(1)} 7 L${((i + 1) * tw).toFixed(1)} 0`).join(' ');
+const shapes = {
+  packet: { vb: `-8 -8 ${width + 16} 113`, d: `M0 105 L0 0 ${zz} L${width} 105` },
+  bottle: { vb: '-8 -8 76 178', d: 'M0 170 L0 74 C0 60 8 52 20 49 L20 20 C14 19 12 16 12 13 C12 10 14 8 18 8 L20 8 L20 4 C20 1 22 0 24 0 L36 0 C38 0 40 1 40 4 L40 8 L42 8 C46 8 48 10 48 13 C48 16 46 19 40 20 L40 49 C52 52 60 60 60 74 L60 170' },
+  coil: { vb: '-8 -8 136 136', d: (() => { let s = ''; for (let i = 0; i <= 260; i++) { const a = i / 260 * Math.PI * 4.2 + Math.PI * 0.9; const r = 6 + i / 260 * 54; s += (i ? 'L' : 'M') + (60 + Math.cos(a) * r).toFixed(1) + ' ' + (60 + Math.sin(a) * r).toFixed(1) + ' '; } return s; })() },
+}[kind];
+---
+<svg class={`lo ${kind} ${cls}`} viewBox={shapes.vb} fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}><path d={shapes.d} vector-effect="non-scaling-stroke" /></svg>
+<style>.lo { display: block; overflow: visible; stroke-width: var(--lo-w, 3px); }</style>
